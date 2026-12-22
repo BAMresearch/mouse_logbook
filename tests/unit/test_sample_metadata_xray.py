@@ -300,7 +300,7 @@ def test_periodictable_xray_backend_matches_library_units() -> None:
     )
 
     expected_mu_m_inv = absorption_coefficient_cm_inv_to_m_inv(
-        float(xraydb.material_mu("H2O", density=1.0, energy=energy_kev_to_ev(8.04)))
+        float(xraydb.material_mu("H2O", density=1.0, energy=energy_kev_to_ev(8.04), kind="photo"))
     )
     expected_sld_real, expected_sld_imag = xray_sld("H2O", density=1.0, energy=8.04)
 
