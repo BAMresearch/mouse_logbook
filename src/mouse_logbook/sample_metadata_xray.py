@@ -101,7 +101,8 @@ class PeriodictableXrayBackend:
     Scattering length densities and absorption coefficients intentionally come
     from different libraries:
     - `periodictable.xsf.xray_sld(...)` for SLDs
-    - `xraydb.material_mu(...)` for absorption coefficients
+    - `xraydb.material_mu(..., kind="photo")` for absorption coefficients, counting
+      photoabsorption only (scattered photons count as transmitted)
 
     That split matches the current package design, but it also means reference
     values sourced from other tools may disagree more strongly for absorption
@@ -119,7 +120,11 @@ class PeriodictableXrayBackend:
         except ModuleNotFoundError as e:
             raise RuntimeError("periodictable is not installed") from e
 
-        mu_cm_inv = xraydb.material_mu(formula_text, density=density, energy=energy_kev_to_ev(energy_kev))
+        # Photoabsorption only: a transmitted photon is any photon that is not absorbed, so photons
+        # scattered coherently or incoherently count as transmitted. xraydb's default kind="total"
+        # would include scattering in the attenuation and break the normalisation of the scattering
+        # corrections, which divide by a transmission of everything not absorbed.
+        mu_cm_inv = xraydb.material_mu(formula_text, density=density, energy=energy_kev_to_ev(energy_kev), kind="photo")
         sld_real, sld_imag = xray_sld(formula_text, density=density, energy=energy_kev)
 
         return (
